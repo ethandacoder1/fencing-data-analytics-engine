@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fencing-data-analytics-engine"
+version = "0.3.0"
+description = "Parse fencing bout results from CSV, compute athlete statistics, head-to-head records, and Elo ratings. Standard library only."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Ethan Zaydman" }]
+keywords = ["fencing", "sports-analytics", "elo", "csv", "python", "statistics"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+    "Topic :: Sports",
+]
+
+[project.optional-dependencies]
+dev = ["jsonschema>=4.18,<5"]
+
+[project.urls]
+Repository = "https://github.com/ethandacoder1/fencing-data-analytics-engine"
+Issues = "https://github.com/ethandacoder1/fencing-data-analytics-engine/issues"
+Changelog = "https://github.com/ethandacoder1/fencing-data-analytics-engine/blob/main/CHANGELOG.md"
+
+[project.scripts]
+fencing-analytics = "fencing_analytics.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["fencing_analytics*"]
