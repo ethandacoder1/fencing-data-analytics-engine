@@ -1,0 +1,650 @@
+{
+  "schema_version": 1,
+  "bout_count": 25,
+  "athlete_count": 6,
+  "date_range": {
+    "first": "2026-11-07",
+    "last": "2026-12-05"
+  },
+  "weapons": [
+    "epee"
+  ],
+  "events": [
+    "Autumn Open (fictional)",
+    "Winter Classic (fictional)"
+  ],
+  "model": {
+    "type": "elo",
+    "initial_rating": 1500.0,
+    "k_factor": 32.0
+  },
+  "warnings": [],
+  "athletes": [
+    {
+      "name": "Maya Patel",
+      "elo": 1555.9,
+      "bouts": 11,
+      "wins": 8,
+      "losses": 3,
+      "ties": 0,
+      "win_rate": 0.7273,
+      "touches_scored": 82,
+      "touches_received": 61,
+      "indicator": 21,
+      "average_margin": 1.91,
+      "strength_of_schedule": 1494.7,
+      "form": "WLWWL",
+      "stage_records": {
+        "pool": {
+          "bouts": 8,
+          "wins": 6,
+          "losses": 2,
+          "ties": 0
+        },
+        "tableau": {
+          "bouts": 3,
+          "wins": 2,
+          "losses": 1,
+          "ties": 0
+        }
+      },
+      "rating_history": [
+        {
+          "date": "2026-11-07",
+          "opponent": "Alex Rivers",
+          "result": "W",
+          "elo_after": 1516.6
+        },
+        {
+          "date": "2026-11-07",
+          "opponent": "Sam Carter",
+          "result": "W",
+          "elo_after": 1531.2
+        },
+        {
+          "date": "2026-11-07",
+          "opponent": "Jordan Lee",
+          "result": "W",
+          "elo_after": 1544.5
+        },
+        {
+          "date": "2026-11-07",
+          "opponent": "Riley Chen",
+          "result": "L",
+          "elo_after": 1527.8
+        },
+        {
+          "date": "2026-11-07",
+          "opponent": "Noah Brooks",
+          "result": "W",
+          "elo_after": 1539.8
+        },
+        {
+          "date": "2026-11-07",
+          "opponent": "Alex Rivers",
+          "result": "W",
+          "elo_after": 1554.6
+        },
+        {
+          "date": "2026-11-07",
+          "opponent": "Riley Chen",
+          "result": "W",
+          "elo_after": 1571.3
+        },
+        {
+          "date": "2026-12-05",
+          "opponent": "Alex Rivers",
+          "result": "L",
+          "elo_after": 1552.0
+        },
+        {
+          "date": "2026-12-05",
+          "opponent": "Jordan Lee",
+          "result": "W",
+          "elo_after": 1563.9
+        },
+        {
+          "date": "2026-12-05",
+          "opponent": "Noah Brooks",
+          "result": "W",
+          "elo_after": 1574.7
+        },
+        {
+          "date": "2026-12-05",
+          "opponent": "Alex Rivers",
+          "result": "L",
+          "elo_after": 1555.9
+        }
+      ]
+    },
+    {
+      "name": "Riley Chen",
+      "elo": 1554.1,
+      "bouts": 7,
+      "wins": 5,
+      "losses": 1,
+      "ties": 1,
+      "win_rate": 0.7143,
+      "touches_scored": 51,
+      "touches_received": 42,
+      "indicator": 9,
+      "average_margin": 1.29,
+      "strength_of_schedule": 1505.3,
+      "form": "TWWWL",
+      "stage_records": {
+        "pool": {
+          "bouts": 5,
+          "wins": 4,
+          "losses": 0,
+          "ties": 1
+        },
+        "tableau": {
+          "bouts": 2,
+          "wins": 1,
+          "losses": 1,
+          "ties": 0
+        }
+      },
+      "rating_history": [
+        {
+          "date": "2026-11-07",
+          "opponent": "Alex Rivers",
+          "result": "W",
+          "elo_after": 1517.4
+        },
+        {
+          "date": "2026-11-07",
+          "opponent": "Sam Carter",
+          "result": "W",
+          "elo_after": 1532.6
+        },
+        {
+          "date": "2026-11-07",
+          "opponent": "Jordan Lee",
+          "result": "T",
+          "elo_after": 1529.7
+        },
+        {
+          "date": "2026-11-07",
+          "opponent": "Maya Patel",
+          "result": "W",
+          "elo_after": 1546.4
+        },
+        {
+          "date": "2026-11-07",
+          "opponent": "Noah Brooks",
+          "result": "W",
+          "elo_after": 1558.1
+        },
+        {
+          "date": "2026-11-07",
+          "opponent": "Sam Carter",
+          "result": "W",
+          "elo_after": 1570.9
+        },
+        {
+          "date": "2026-11-07",
+          "opponent": "Maya Patel",
+          "result": "L",
+          "elo_after": 1554.1
+        }
+      ]
+    },
+    {
+      "name": "Alex Rivers",
+      "elo": 1530.1,
+      "bouts": 10,
+      "wins": 6,
+      "losses": 4,
+      "ties": 0,
+      "win_rate": 0.6,
+      "touches_scored": 64,
+      "touches_received": 57,
+      "indicator": 7,
+      "average_margin": 0.7,
+      "strength_of_schedule": 1508.8,
+      "form": "LWWLW",
+      "stage_records": {
+        "pool": {
+          "bouts": 8,
+          "wins": 5,
+          "losses": 3,
+          "ties": 0
+        },
+        "tableau": {
+          "bouts": 2,
+          "wins": 1,
+          "losses": 1,
+          "ties": 0
+        }
+      },
+      "rating_history": [
+        {
+          "date": "2026-11-07",
+          "opponent": "Sam Carter",
+          "result": "W",
+          "elo_after": 1516.0
+        },
+        {
+          "date": "2026-11-07",
+          "opponent": "Jordan Lee",
+          "result": "W",
+          "elo_after": 1531.3
+        },
+        {
+          "date": "2026-11-07",
+          "opponent": "Riley Chen",
+          "result": "L",
+          "elo_after": 1513.8
+        },
+        {
+          "date": "2026-11-07",
+          "opponent": "Maya Patel",
+          "result": "L",
+          "elo_after": 1497.2
+        },
+        {
+          "date": "2026-11-07",
+          "opponent": "Noah Brooks",
+          "result": "W",
+          "elo_after": 1513.3
+        },
+        {
+          "date": "2026-11-07",
+          "opponent": "Maya Patel",
+          "result": "L",
+          "elo_after": 1498.5
+        },
+        {
+          "date": "2026-12-05",
+          "opponent": "Maya Patel",
+          "result": "W",
+          "elo_after": 1517.8
+        },
+        {
+          "date": "2026-12-05",
+          "opponent": "Jordan Lee",
+          "result": "W",
+          "elo_after": 1531.9
+        },
+        {
+          "date": "2026-12-05",
+          "opponent": "Noah Brooks",
+          "result": "L",
+          "elo_after": 1511.2
+        },
+        {
+          "date": "2026-12-05",
+          "opponent": "Maya Patel",
+          "result": "W",
+          "elo_after": 1530.1
+        }
+      ]
+    },
+    {
+      "name": "Sam Carter",
+      "elo": 1474.2,
+      "bouts": 6,
+      "wins": 2,
+      "losses": 4,
+      "ties": 0,
+      "win_rate": 0.3333,
+      "touches_scored": 28,
+      "touches_received": 36,
+      "indicator": -8,
+      "average_margin": -1.33,
+      "strength_of_schedule": 1510.1,
+      "form": "WLLWL",
+      "stage_records": {
+        "pool": {
+          "bouts": 5,
+          "wins": 2,
+          "losses": 3,
+          "ties": 0
+        },
+        "tableau": {
+          "bouts": 1,
+          "wins": 0,
+          "losses": 1,
+          "ties": 0
+        }
+      },
+      "rating_history": [
+        {
+          "date": "2026-11-07",
+          "opponent": "Alex Rivers",
+          "result": "L",
+          "elo_after": 1484.0
+        },
+        {
+          "date": "2026-11-07",
+          "opponent": "Jordan Lee",
+          "result": "W",
+          "elo_after": 1500.0
+        },
+        {
+          "date": "2026-11-07",
+          "opponent": "Riley Chen",
+          "result": "L",
+          "elo_after": 1484.8
+        },
+        {
+          "date": "2026-11-07",
+          "opponent": "Maya Patel",
+          "result": "L",
+          "elo_after": 1470.3
+        },
+        {
+          "date": "2026-11-07",
+          "opponent": "Noah Brooks",
+          "result": "W",
+          "elo_after": 1486.9
+        },
+        {
+          "date": "2026-11-07",
+          "opponent": "Riley Chen",
+          "result": "L",
+          "elo_after": 1474.2
+        }
+      ]
+    },
+    {
+      "name": "Noah Brooks",
+      "elo": 1453.5,
+      "bouts": 8,
+      "wins": 2,
+      "losses": 6,
+      "ties": 0,
+      "win_rate": 0.25,
+      "touches_scored": 19,
+      "touches_received": 38,
+      "indicator": -19,
+      "average_margin": -2.38,
+      "strength_of_schedule": 1505.6,
+      "form": "LLWLW",
+      "stage_records": {
+        "pool": {
+          "bouts": 8,
+          "wins": 2,
+          "losses": 6,
+          "ties": 0
+        }
+      },
+      "rating_history": [
+        {
+          "date": "2026-11-07",
+          "opponent": "Alex Rivers",
+          "result": "L",
+          "elo_after": 1483.9
+        },
+        {
+          "date": "2026-11-07",
+          "opponent": "Sam Carter",
+          "result": "L",
+          "elo_after": 1467.2
+        },
+        {
+          "date": "2026-11-07",
+          "opponent": "Jordan Lee",
+          "result": "L",
+          "elo_after": 1450.8
+        },
+        {
+          "date": "2026-11-07",
+          "opponent": "Riley Chen",
+          "result": "L",
+          "elo_after": 1439.1
+        },
+        {
+          "date": "2026-11-07",
+          "opponent": "Maya Patel",
+          "result": "L",
+          "elo_after": 1427.1
+        },
+        {
+          "date": "2026-12-05",
+          "opponent": "Alex Rivers",
+          "result": "W",
+          "elo_after": 1447.8
+        },
+        {
+          "date": "2026-12-05",
+          "opponent": "Maya Patel",
+          "result": "L",
+          "elo_after": 1437.0
+        },
+        {
+          "date": "2026-12-05",
+          "opponent": "Jordan Lee",
+          "result": "W",
+          "elo_after": 1453.5
+        }
+      ]
+    },
+    {
+      "name": "Jordan Lee",
+      "elo": 1432.3,
+      "bouts": 8,
+      "wins": 1,
+      "losses": 6,
+      "ties": 1,
+      "win_rate": 0.125,
+      "touches_scored": 27,
+      "touches_received": 37,
+      "indicator": -10,
+      "average_margin": -1.25,
+      "strength_of_schedule": 1504.7,
+      "form": "LWLLL",
+      "stage_records": {
+        "pool": {
+          "bouts": 8,
+          "wins": 1,
+          "losses": 6,
+          "ties": 1
+        }
+      },
+      "rating_history": [
+        {
+          "date": "2026-11-07",
+          "opponent": "Alex Rivers",
+          "result": "L",
+          "elo_after": 1484.7
+        },
+        {
+          "date": "2026-11-07",
+          "opponent": "Sam Carter",
+          "result": "L",
+          "elo_after": 1468.7
+        },
+        {
+          "date": "2026-11-07",
+          "opponent": "Riley Chen",
+          "result": "T",
+          "elo_after": 1471.6
+        },
+        {
+          "date": "2026-11-07",
+          "opponent": "Maya Patel",
+          "result": "L",
+          "elo_after": 1458.3
+        },
+        {
+          "date": "2026-11-07",
+          "opponent": "Noah Brooks",
+          "result": "W",
+          "elo_after": 1474.7
+        },
+        {
+          "date": "2026-12-05",
+          "opponent": "Alex Rivers",
+          "result": "L",
+          "elo_after": 1460.7
+        },
+        {
+          "date": "2026-12-05",
+          "opponent": "Maya Patel",
+          "result": "L",
+          "elo_after": 1448.8
+        },
+        {
+          "date": "2026-12-05",
+          "opponent": "Noah Brooks",
+          "result": "L",
+          "elo_after": 1432.3
+        }
+      ]
+    }
+  ],
+  "head_to_head": [
+    {
+      "athlete_a": "Alex Rivers",
+      "athlete_b": "Maya Patel",
+      "bouts": 4,
+      "wins_a": 2,
+      "wins_b": 2,
+      "ties": 0,
+      "touches_a": 36,
+      "touches_b": 38
+    },
+    {
+      "athlete_a": "Alex Rivers",
+      "athlete_b": "Jordan Lee",
+      "bouts": 2,
+      "wins_a": 2,
+      "wins_b": 0,
+      "ties": 0,
+      "touches_a": 10,
+      "touches_b": 5
+    },
+    {
+      "athlete_a": "Alex Rivers",
+      "athlete_b": "Noah Brooks",
+      "bouts": 2,
+      "wins_a": 1,
+      "wins_b": 1,
+      "ties": 0,
+      "touches_a": 9,
+      "touches_b": 6
+    },
+    {
+      "athlete_a": "Jordan Lee",
+      "athlete_b": "Maya Patel",
+      "bouts": 2,
+      "wins_a": 0,
+      "wins_b": 2,
+      "ties": 0,
+      "touches_a": 5,
+      "touches_b": 10
+    },
+    {
+      "athlete_a": "Jordan Lee",
+      "athlete_b": "Noah Brooks",
+      "bouts": 2,
+      "wins_a": 1,
+      "wins_b": 1,
+      "ties": 0,
+      "touches_a": 9,
+      "touches_b": 8
+    },
+    {
+      "athlete_a": "Maya Patel",
+      "athlete_b": "Noah Brooks",
+      "bouts": 2,
+      "wins_a": 2,
+      "wins_b": 0,
+      "ties": 0,
+      "touches_a": 10,
+      "touches_b": 1
+    },
+    {
+      "athlete_a": "Maya Patel",
+      "athlete_b": "Riley Chen",
+      "bouts": 2,
+      "wins_a": 1,
+      "wins_b": 1,
+      "ties": 0,
+      "touches_a": 19,
+      "touches_b": 17
+    },
+    {
+      "athlete_a": "Riley Chen",
+      "athlete_b": "Sam Carter",
+      "bouts": 2,
+      "wins_a": 2,
+      "wins_b": 0,
+      "ties": 0,
+      "touches_a": 20,
+      "touches_b": 13
+    },
+    {
+      "athlete_a": "Alex Rivers",
+      "athlete_b": "Riley Chen",
+      "bouts": 1,
+      "wins_a": 0,
+      "wins_b": 1,
+      "ties": 0,
+      "touches_a": 4,
+      "touches_b": 5
+    },
+    {
+      "athlete_a": "Alex Rivers",
+      "athlete_b": "Sam Carter",
+      "bouts": 1,
+      "wins_a": 1,
+      "wins_b": 0,
+      "ties": 0,
+      "touches_a": 5,
+      "touches_b": 3
+    },
+    {
+      "athlete_a": "Jordan Lee",
+      "athlete_b": "Riley Chen",
+      "bouts": 1,
+      "wins_a": 0,
+      "wins_b": 0,
+      "ties": 1,
+      "touches_a": 4,
+      "touches_b": 4
+    },
+    {
+      "athlete_a": "Jordan Lee",
+      "athlete_b": "Sam Carter",
+      "bouts": 1,
+      "wins_a": 0,
+      "wins_b": 1,
+      "ties": 0,
+      "touches_a": 4,
+      "touches_b": 5
+    },
+    {
+      "athlete_a": "Maya Patel",
+      "athlete_b": "Sam Carter",
+      "bouts": 1,
+      "wins_a": 1,
+      "wins_b": 0,
+      "ties": 0,
+      "touches_a": 5,
+      "touches_b": 2
+    },
+    {
+      "athlete_a": "Noah Brooks",
+      "athlete_b": "Riley Chen",
+      "bouts": 1,
+      "wins_a": 0,
+      "wins_b": 1,
+      "ties": 0,
+      "touches_a": 2,
+      "touches_b": 5
+    },
+    {
+      "athlete_a": "Noah Brooks",
+      "athlete_b": "Sam Carter",
+      "bouts": 1,
+      "wins_a": 0,
+      "wins_b": 1,
+      "ties": 0,
+      "touches_a": 2,
+      "touches_b": 5
+    }
+  ]
+}

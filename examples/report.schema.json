@@ -1,0 +1,320 @@
+{
+    "$defs": {
+        "athlete": {
+            "additionalProperties": false,
+            "properties": {
+                "average_margin": {
+                    "type": "number"
+                },
+                "bouts": {
+                    "minimum": 1,
+                    "type": "integer"
+                },
+                "elo": {
+                    "description": "Final Elo rating, rounded to one decimal. Athletes are ranked by the unrounded rating, so equal displayed values can still be ordered.",
+                    "type": "number"
+                },
+                "form": {
+                    "pattern": "^[WLT]{1,5}$",
+                    "type": "string"
+                },
+                "indicator": {
+                    "type": "integer"
+                },
+                "losses": {
+                    "minimum": 0,
+                    "type": "integer"
+                },
+                "name": {
+                    "minLength": 1,
+                    "type": "string"
+                },
+                "rating_history": {
+                    "items": {
+                        "$ref": "#/$defs/ratingPoint"
+                    },
+                    "type": "array"
+                },
+                "stage_records": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "pool": {
+                            "$ref": "#/$defs/stageRecord"
+                        },
+                        "tableau": {
+                            "$ref": "#/$defs/stageRecord"
+                        }
+                    },
+                    "type": "object"
+                },
+                "strength_of_schedule": {
+                    "description": "Mean Elo of opponents faced, measured immediately before each bout (initial rating for an opponent's first bout), counting repeat opponents once per bout. Rounded to one decimal.",
+                    "type": "number"
+                },
+                "ties": {
+                    "minimum": 0,
+                    "type": "integer"
+                },
+                "touches_received": {
+                    "minimum": 0,
+                    "type": "integer"
+                },
+                "touches_scored": {
+                    "minimum": 0,
+                    "type": "integer"
+                },
+                "win_rate": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                },
+                "wins": {
+                    "minimum": 0,
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "name",
+                "elo",
+                "bouts",
+                "wins",
+                "losses",
+                "ties",
+                "win_rate",
+                "touches_scored",
+                "touches_received",
+                "indicator",
+                "average_margin",
+                "strength_of_schedule",
+                "form",
+                "stage_records",
+                "rating_history"
+            ],
+            "type": "object"
+        },
+        "headToHead": {
+            "additionalProperties": false,
+            "properties": {
+                "athlete_a": {
+                    "minLength": 1,
+                    "type": "string"
+                },
+                "athlete_b": {
+                    "minLength": 1,
+                    "type": "string"
+                },
+                "bouts": {
+                    "minimum": 1,
+                    "type": "integer"
+                },
+                "ties": {
+                    "minimum": 0,
+                    "type": "integer"
+                },
+                "touches_a": {
+                    "minimum": 0,
+                    "type": "integer"
+                },
+                "touches_b": {
+                    "minimum": 0,
+                    "type": "integer"
+                },
+                "wins_a": {
+                    "minimum": 0,
+                    "type": "integer"
+                },
+                "wins_b": {
+                    "minimum": 0,
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "athlete_a",
+                "athlete_b",
+                "bouts",
+                "wins_a",
+                "wins_b",
+                "ties",
+                "touches_a",
+                "touches_b"
+            ],
+            "type": "object"
+        },
+        "ratingPoint": {
+            "additionalProperties": false,
+            "properties": {
+                "date": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "elo_after": {
+                    "type": "number"
+                },
+                "opponent": {
+                    "type": "string"
+                },
+                "result": {
+                    "enum": [
+                        "W",
+                        "L",
+                        "T"
+                    ],
+                    "type": "string"
+                }
+            },
+            "required": [
+                "date",
+                "opponent",
+                "result",
+                "elo_after"
+            ],
+            "type": "object"
+        },
+        "stageRecord": {
+            "additionalProperties": false,
+            "properties": {
+                "bouts": {
+                    "minimum": 0,
+                    "type": "integer"
+                },
+                "losses": {
+                    "minimum": 0,
+                    "type": "integer"
+                },
+                "ties": {
+                    "minimum": 0,
+                    "type": "integer"
+                },
+                "wins": {
+                    "minimum": 0,
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "bouts",
+                "wins",
+                "losses",
+                "ties"
+            ],
+            "type": "object"
+        }
+    },
+    "$id": "https://github.com/ethandacoder1/fencing-data-analytics-engine/blob/main/examples/report.schema.json",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "description": "Shape of the JSON report produced by fencing-analytics --format json. schema_version 1.",
+    "properties": {
+        "athlete_count": {
+            "minimum": 2,
+            "type": "integer"
+        },
+        "athletes": {
+            "items": {
+                "$ref": "#/$defs/athlete"
+            },
+            "type": "array"
+        },
+        "bout_count": {
+            "minimum": 1,
+            "type": "integer"
+        },
+        "date_range": {
+            "additionalProperties": false,
+            "properties": {
+                "first": {
+                    "format": "date",
+                    "type": "string"
+                },
+                "last": {
+                    "format": "date",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "first",
+                "last"
+            ],
+            "type": [
+                "object",
+                "null"
+            ]
+        },
+        "events": {
+            "items": {
+                "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+        },
+        "head_to_head": {
+            "items": {
+                "$ref": "#/$defs/headToHead"
+            },
+            "type": "array"
+        },
+        "model": {
+            "additionalProperties": false,
+            "properties": {
+                "initial_rating": {
+                    "maximum": 1000000,
+                    "minimum": -1000000,
+                    "type": "number"
+                },
+                "k_factor": {
+                    "exclusiveMinimum": 0,
+                    "maximum": 1000000,
+                    "type": "number"
+                },
+                "type": {
+                    "const": "elo",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "type",
+                "initial_rating",
+                "k_factor"
+            ],
+            "type": "object"
+        },
+        "schema_version": {
+            "const": 1,
+            "type": "integer"
+        },
+        "warnings": {
+            "description": "Data-quality warnings: duplicate rows, scores above the usual target for their stage, mixed dated and undated bouts, and multiple weapons pooled into one rating list. Warned-about rows are kept.",
+            "items": {
+                "type": "string"
+            },
+            "type": "array"
+        },
+        "weapons": {
+            "items": {
+                "enum": [
+                    "epee",
+                    "foil",
+                    "sabre"
+                ],
+                "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+        }
+    },
+    "required": [
+        "schema_version",
+        "bout_count",
+        "athlete_count",
+        "date_range",
+        "weapons",
+        "events",
+        "model",
+        "warnings",
+        "athletes",
+        "head_to_head"
+    ],
+    "title": "Fencing Analytics Report",
+    "type": "object"
+}
