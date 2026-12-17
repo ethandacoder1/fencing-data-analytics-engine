@@ -5,7 +5,9 @@ on stderr, never as a traceback); 2 for usage errors, including
 out-of-range ``--initial-rating`` and ``--k-factor`` values (handled by
 argparse). The report goes to stdout, or to ``--output``; warnings and
 errors always go to stderr so piped JSON on stdout stays
-machine-readable.
+machine-readable. With ``--backtest`` the output is the walk-forward
+backtest (metrics, calibration, and in JSON every pre-bout prediction)
+instead of the athlete report; see ``backtest.py`` for the method.
 """
 from __future__ import annotations
 
@@ -18,6 +20,7 @@ import tempfile
 from pathlib import Path
 
 from . import __version__
+from .backtest import backtest_bouts, backtest_to_dict, backtest_to_markdown
 from .models import BoutDataError
 from .parsing import load_bouts, parse_bouts
 from .ratings import (
@@ -37,6 +40,7 @@ def _build_parser() -> argparse.ArgumentParser:
         epilog="examples:\n"
         "  fencing-analytics examples/sample_bouts.csv\n"
         "  fencing-analytics examples/sample_bouts.csv --format json --output report.json\n"
+        "  fencing-analytics examples/sample_bouts.csv --backtest\n"
         "  cat bouts.csv | fencing-analytics - --format json\n",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
@@ -61,6 +65,21 @@ def _build_parser() -> argparse.ArgumentParser:
         default=DEFAULT_K_FACTOR,
         help=f"Elo K factor, how fast ratings move, greater than 0 and at "
         f"most {MAX_K_FACTOR:,.0f} (default: {DEFAULT_K_FACTOR:g})",
+    )
+    parser.add_argument(
+        "--backtest",
+        action="store_true",
+        help="walk-forward backtest instead of the athlete report: predict "
+        "each bout from pre-bout Elo ratings, then score Brier, log loss, "
+        "accuracy, and calibration against coin flip and base rate baselines",
+    )
+    parser.add_argument(
+        "--backtest-warmup",
+        type=int,
+        default=0,
+        metavar="N",
+        help="with --backtest, update ratings on the first N chronological "
+        "bouts without scoring them (default: 0)",
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     return parser
@@ -97,6 +116,10 @@ def main(argv: list[str] | None = None) -> int:
             f"--k-factor must be a finite number greater than 0 and at "
             f"most {MAX_K_FACTOR:,.0f}"
         )
+    if args.backtest_warmup < 0:
+        parser.error("--backtest-warmup must be at least 0")
+    if args.backtest_warmup and not args.backtest:
+        parser.error("--backtest-warmup only applies with --backtest")
 
     if args.output and args.input != "-":
         # Refuse to destroy the source data with its own report.
@@ -136,23 +159,43 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     try:
+        # The report is built even in backtest mode, so both modes share
+        # the same data-quality warnings and rating validation. The
+        # backtest then runs its own walk-forward pass for predictions.
         report = build_report(bouts, initial=args.initial_rating, k_factor=args.k_factor)
+        backtest = (
+            backtest_bouts(
+                bouts,
+                initial=args.initial_rating,
+                k_factor=args.k_factor,
+                warmup=args.backtest_warmup,
+            )
+            if args.backtest
+            else None
+        )
     except ValueError as exc:
-        # Rating parameter or non-finite rating errors: a clean one-line
-        # error and exit 1, like other data errors.
+        # Rating parameter, warmup, or non-finite rating errors: a clean
+        # one-line error and exit 1, like other data errors.
         print(f"error: {exc}", file=sys.stderr)
         return 1
     for warning in report["warnings"]:
         print(f"warning: {warning}", file=sys.stderr)
 
     if args.format == "json":
+        payload = (
+            backtest_to_dict(backtest, warnings=report["warnings"])
+            if backtest is not None
+            else report
+        )
         try:
             # allow_nan=False: a non-finite number must fail here rather
             # than be written as Infinity or NaN, which are not valid JSON.
-            text = json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
+            text = json.dumps(payload, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
         except ValueError as exc:
             print(f"error: report contains a non-finite number: {exc}", file=sys.stderr)
             return 1
+    elif backtest is not None:
+        text = backtest_to_markdown(backtest, warnings=report["warnings"])
     else:
         text = report_to_markdown(report)
 
