@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- Add walk-forward Elo backtesting (`fencing_analytics/backtest.py`,
+  CLI `--backtest` with optional `--backtest-warmup`): each bout is
+  predicted from pre-bout ratings, scored, and only then used to update
+  the ratings. Reports Brier score, log loss (predictions clipped to
+  `[1e-15, 1 - 1e-15]`), accuracy with half credit for draws and
+  no-favorite bouts, and calibration buckets, against coin flip and
+  expanding base rate baselines. JSON output includes every pre-bout
+  prediction. Validated on the fictional sample and on a labeled
+  synthetic simulation with known latent strengths
+  (`experiments/synthetic_backtest.py`); no real-world predictive
+  validity is claimed.
 - Clarify floating-point rating conservation and handle integer-to-float overflow with a validation error.
 - Replace the custom test schema checker with the development-only `jsonschema` validator and retain schema mutation tests.
 

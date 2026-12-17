@@ -4,8 +4,9 @@
 
 Parse fencing bout results from CSV, validate and clean them, then compute
 per-athlete statistics, Elo ratings, rating history, strength of schedule,
-recent form, pool/tableau splits, and head-to-head records. Python 3.11+,
-standard library only, no runtime dependencies.
+recent form, pool/tableau splits, and head-to-head records. A walk-forward
+backtest scores how good the pre-bout Elo predictions would have been.
+Python 3.11+, standard library only, no runtime dependencies.
 
 Built by Ethan Zaydman, a Stevens Institute of Technology Artificial
 Intelligence student and NCAA Division III epee fencer.
@@ -30,6 +31,11 @@ Intelligence student and NCAA Division III epee fencer.
 - **Sequential Elo ratings** in chronological order, with a rating
   history after every bout. The same file always produces the same
   report, byte for byte.
+- **Walk-forward backtesting** (`--backtest`). Each bout is predicted
+  from the ratings before it, scored, and only then used to update the
+  ratings, so no result leaks into its own prediction. Brier score, log
+  loss, accuracy, and calibration buckets are reported against coin
+  flip and expanding base rate baselines.
 - **Warnings instead of silent acceptance.** Exact duplicate rows,
   scores above the usual target for their stage (for example a pool
   score above 5), mixed dated and undated bouts, and multiple weapons
@@ -56,6 +62,8 @@ fencing-analytics examples/sample_bouts.csv
 fencing-analytics examples/sample_bouts.csv --format json --output report.json
 cat bouts.csv | fencing-analytics - --format json
 fencing-analytics bouts.csv --k-factor 16 --initial-rating 1200
+fencing-analytics examples/sample_bouts.csv --backtest
+fencing-analytics bouts.csv --backtest --backtest-warmup 400 --format json
 fencing-analytics --help
 ```
 
@@ -180,19 +188,24 @@ flowchart LR
     P --> B[list of Bout<br/>models.py invariants]
     B --> A[analytics.py<br/>records, form, head-to-head]
     B --> R[ratings.py<br/>sequential Elo + history]
+    B --> BT[backtest.py<br/>predict, score, update]
     A --> REP[report.py<br/>build_report]
     R --> REP
     REP --> MD[Markdown]
     REP --> JSON[JSON + schema]
+    BT --> MD
+    BT --> JSON
     CLI[cli.py] --> P
     CLI --> REP
+    CLI --> BT
 ```
 
 Each module has one job: `models.py` owns the `Bout` invariants,
 `parsing.py` turns CSV text into bouts, `ratings.py` is the Elo model,
 `analytics.py` is descriptive statistics, `report.py` assembles and
-renders, and `cli.py` is a thin argparse wrapper. The public API is
-re-exported from `fencing_analytics/__init__.py`.
+renders, `backtest.py` is the walk-forward evaluation, and `cli.py` is
+a thin argparse wrapper. The public API is re-exported from
+`fencing_analytics/__init__.py`.
 
 ### The Elo model
 
@@ -219,6 +232,177 @@ opponents once per bout. An opponent's first bout counts at the initial
 rating. Measuring before the bout means the result of that bout, and
 everything after it, cannot inflate or deflate the schedule.
 
+## Backtesting
+
+`--backtest` asks a narrow question: if the ratings had been run live,
+bout by bout, how good would each pre-bout prediction have been? It
+does not show that Elo predicts real fencing. This repository contains
+no real bout data, so no such claim is made anywhere in it.
+
+Method, for each bout in chronological order (date order, input order
+within a date):
+
+1. **Predict** from the ratings as they stand before the bout. The
+   prediction is fencer A's expected score, where A is whoever is in
+   the `fencer_a` column. An athlete who has not fenced yet starts at
+   the initial rating.
+2. **Score** against the actual outcome from A's perspective: 1 for a
+   win, 0.5 for a draw (equal scores), 0 for a loss. The A/B listing
+   is arbitrary, but the metrics are symmetric: swapping the columns
+   turns prediction `p` into `1 - p` and outcome `y` into `1 - y`,
+   which leaves every metric unchanged.
+3. **Update** both ratings with the usual Elo rule, then move on. The
+   update happens strictly after scoring, so a bout's result cannot
+   leak into its own prediction and no future bout can affect an
+   earlier one.
+
+`--backtest-warmup N` runs the first N chronological bouts through the
+rating updates without scoring them, so predictions made with no track
+record do not dilute the metrics. Warmup bouts are still only past data
+when scoring starts. Choose the warmup, K factor, and every other
+setting before looking at the results; adjusting them afterwards to
+improve the numbers is tuning on the test set.
+
+Metrics, over the scored bouts only:
+
+- **Brier score**: mean of `(p - y) ** 2`. Lower is better.
+- **Log loss**: mean of `-(y * log(p) + (1 - y) * log(1 - p))`,
+  natural log. Lower is better, and confident wrong predictions are
+  punished heavily. Predictions are clipped to `[1e-15, 1 - 1e-15]`
+  for this metric only, because an extreme rating gap can produce an
+  expected score of exactly 0 or 1 in floating point and `log(0)` is
+  undefined. Clipping caps one bout's penalty at about 34.5 instead of
+  infinity.
+- **Accuracy**: 1 when the favorite (the fencer on the winning side of
+  0.5) wins, 0 when the favorite loses, and 0.5 credit for a draw or
+  when there is no favorite (`p` exactly 0.5, meaning equal pre-bout
+  ratings). Half credit is a stated convention, chosen so the coin
+  flip baseline scores exactly 0.5 and every bout counts.
+- **Calibration buckets**: scored predictions grouped into ten ranges
+  (0.0 to under 0.1, and so on, with 1.0 included in the last range),
+  comparing mean predicted with mean actual in each. A calibrated
+  model has the two means close in every bucket with enough bouts:
+  predictions near 0.7 should come true about 70 percent of the time.
+  Small buckets are noisy and prove little.
+
+Two baselines are scored on exactly the same bouts. The **coin flip**
+predicts 0.5 every time. The **expanding base rate** predicts A's mean
+outcome over all earlier bouts, with one pseudo-win and one
+pseudo-loss added (`(sum + 1) / (count + 2)`) so it starts at 0.5 and
+is never exactly 0 or 1. Because the A/B column order is arbitrary,
+the base rate mostly detects listing bias, such as a scoresheet that
+tends to list the winner first. It exists so that bias cannot be
+mistaken for rating skill. A base rate computed over the whole file
+would leak future outcomes into earlier predictions, so it is not
+offered.
+
+As a library:
+
+```python
+from fencing_analytics import backtest_bouts, load_bouts
+
+result = backtest_bouts(load_bouts("examples/sample_bouts.csv"), warmup=0)
+print(result.elo.brier_score, result.coin_flip.brier_score)
+print(result.predictions[0].predicted)  # 0.5: no track record yet
+```
+
+The JSON backtest output includes every per-bout prediction with the
+pre-bout ratings, so the metrics can be re-scored independently. The
+Markdown output shows the metrics and calibration tables only.
+
+### Illustrative result on the fictional sample
+
+`fencing-analytics examples/sample_bouts.csv --backtest`, all 25
+fictional bouts scored, no warmup:
+
+| Model | Brier score | Log loss | Accuracy |
+|---|---:|---:|---:|
+| Elo (pre-bout) | 0.2292 | 0.6712 | 0.4800 |
+| Coin flip (always 0.5) | 0.2400 | 0.6931 | 0.5000 |
+| Expanding base rate | 0.0687 | 0.3061 | 0.9200 |
+
+Read this as a demonstration of the output, not as evidence. Twenty
+five invented bouts cannot validate anything. Elo's Brier score and
+log loss are slightly better than the coin flip while its accuracy is
+slightly worse, which is what noise at this sample size looks like.
+The base rate looks excellent for an uninteresting reason: the sample
+rows happen to list the winner as fencer A in 23 of 25 bouts (one B
+win, one draw), so predicting "A usually wins" is nearly always right.
+That is listing bias in how the fictional file was written, and
+catching exactly this is why the base rate baseline is reported. The
+calibration buckets are likewise dominated by A almost always winning.
+
+### Synthetic validation with known ground truth
+
+`experiments/synthetic_backtest.py` invents a league where the truth
+is known, then checks whether the backtest recovers it. Forty
+fictional athletes get hidden latent strengths drawn from a normal
+distribution centered at 1500 with standard deviation 200. Two
+thousand bouts are generated with fixed seed 42: pairs are picked at
+random (so the `fencer_a` column carries no information) and the
+winner is drawn with probability given by the Elo expected score
+formula applied to the hidden strengths. The backtest sees only the
+recorded bouts, never the hidden strengths.
+
+```bash
+python experiments/synthetic_backtest.py
+python experiments/synthetic_backtest.py --output-csv /tmp/synthetic.csv
+python -m fencing_analytics /tmp/synthetic.csv --backtest --backtest-warmup 400
+```
+
+With the first 400 bouts as warmup and 1600 scored:
+
+| Model | Brier score | Log loss | Accuracy |
+|---|---:|---:|---:|
+| Elo (pre-bout) | 0.1900 | 0.5607 | 0.7150 |
+| Coin flip (always 0.5) | 0.2500 | 0.6931 | 0.5000 |
+| Expanding base rate | 0.2504 | 0.6939 | 0.4984 |
+
+Scoring all 2000 bouts with no warmup gives Elo Brier 0.1951, log loss
+0.5728, and accuracy 0.7105, slightly worse because early predictions
+have little track record behind them. The final Elo ratings correlate
+0.9442 with the hidden latent strengths, and the calibration buckets
+track reasonably (for example, predictions in the 0.7 to 0.8 range
+average 0.7481 predicted against 0.7692 actual). The CLI also flags 4
+exact duplicate rows in the generated file, because generated rematches
+can repeat a score on the same day; they are kept, as the warning says.
+
+What this proves is limited and worth stating plainly. It proves the
+implementation works: when a signal of this shape exists, pre-bout
+predictions beat guessing by a wide margin and the ratings recover the
+hidden ordering. It does not prove Elo predicts real fencing, because
+the data was generated with the same expected-score curve the model
+assumes, so recovery is partly built in. Real strengths drift over a
+season, pool bouts to 5 and tableau bouts to 15 may not behave the
+same, and real win probabilities may not follow this curve at all.
+
+### What a real backtest would require
+
+- **Permission and a citable source** for historical results, with the
+  license or terms checked before any data is committed or published.
+- **Stable athlete IDs**, not just names, so two athletes who share a
+  name do not merge and one athlete's spelling variants do not split.
+- **Completed individual bouts only**, in true chronological order,
+  with forfeits, withdrawals, and priority decisions recorded as
+  outcomes rather than inferred from a tied score.
+- **A held-out test period**: ratings and any settings (K factor,
+  warmup, initial rating) fixed using earlier data, then scored once
+  on later bouts, ideally whole future events or seasons. No tuning on
+  the test set, and no re-running with tweaks until the numbers look
+  good.
+- **Enough bouts** for the metrics and calibration buckets to mean
+  something, with uncertainty reported (for example across seasons)
+  rather than a single point estimate.
+- **Weapon and stage handled deliberately**: separate rating lists per
+  weapon, and pool vs tableau either separated or shown not to matter.
+- **The same baselines**: coin flip and a leakage-free base rate, so
+  listing bias and home-listing conventions cannot pose as skill.
+
+Until data like that is available, the backtest here is a validated
+measuring instrument pointed at fictional and synthetic data. No
+College Fencing Central code or data is used in it; see Related
+project below.
+
 ## Tests
 
 The schema tests use `jsonschema` as a development-only dependency.
@@ -229,10 +413,11 @@ python -m unittest discover -s tests -v
 ```
 
 The suite covers parsing, the `Bout` invariants, statistics, Elo values
-and parameter limits, CLI exit codes, and consistency between the
-sample data, JSON schema, README table, and package version. GitHub
-Actions runs it on Python 3.11, 3.12, and 3.13, plus Markdown and JSON
-CLI smoke tests.
+and parameter limits, backtest metric math, calibration, warmup,
+no-leakage ordering, the synthetic recovery check, CLI exit codes, and
+consistency between the sample data, JSON schema, README table, and
+package version. GitHub Actions runs it on Python 3.11, 3.12, and
+3.13, plus Markdown and JSON CLI smoke tests.
 
 ## Limitations
 
@@ -252,6 +437,11 @@ CLI smoke tests.
   opponents are all near the initial rating because nobody has a track
   record yet, and the number depends on bout order within a day. It
   explains a record; it does not predict one.
+- **The backtest has only fictional and synthetic data to run on.**
+  The sample is 25 invented bouts with winner-first listing bias, and
+  the simulation generates winners with the same curve the model
+  assumes. Neither says anything about real fencing. The Backtesting
+  section lists what a real held-out backtest would require.
 - **No outcome field.** Forfeits, withdrawals, injury stoppages, and
   priority decisions are only visible through the recorded score, so
   they count as whatever the score says.
@@ -262,8 +452,10 @@ CLI smoke tests.
 ## Future work
 
 - Glicko-2 ratings with rating deviation and volatility.
-- Score-margin-aware rating updates, evaluated against held-out events
-  rather than assumed better.
+- A real held-out backtest, if historical bout data with stable
+  athlete IDs can be obtained with permission to use and cite it.
+- Score-margin-aware rating updates, evaluated with the walk-forward
+  backtest on held-out events rather than assumed better.
 - Importers for common scoresheet export formats.
 - Per-weapon rating lists from a single mixed file.
 
